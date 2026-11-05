@@ -166,12 +166,12 @@
     },
     {
       "path": "source-catalog.json.gz",
-      "sha256": "82873cf62b5b1251525a82bdf6675165040293ac867b8ca6116dd45c621e8e61",
-      "bytes": 21710558
+      "sha256": "a2c58e027ca0294955601f5554acf701c12974ef9172c31350cdb5cc6c303b6c",
+      "bytes": 22550953
     }
   ],
   "preservationScope": "Source/code/patch history and prose; historical binary/game/log replay is intentionally not retained. Current source/build and selected app roots are outside the selection.",
-  "publicSourceNormalization": "Exact workspace prefixes in textual source are represented as $WORKSPACE; reverse with the original workspace location when checking originalSHA256. Files with unrelated personal locations or secret patterns stay local.",
+  "publicSourceNormalization": "Only recorded workspaceOffsets identify substituted $WORKSPACE bytes; literal tokens originally present in the source stay literal. Reconstruct in reverse offset order with the original workspace location.",
   "externalSources": "Published release assets and component members are catalog references to existing versioned downloads, not newly uploaded copies.",
   "compressedHistoricalObjects": "Only decoded plaintext source contents are retained for old gzip object stores. Original gzip bitstreams and historical binary replay are intentionally not preserved. Opaque Git bundles/source archives stay local."
 }
