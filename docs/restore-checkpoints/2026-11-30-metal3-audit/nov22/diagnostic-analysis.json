@@ -1,0 +1,30 @@
+{
+  "status": "diagnostic-window-excluded",
+  "reasons": [
+    "RuntimeError('Input observed inside benchmark; retain separately, no automatic replay')",
+    "Native timing markers did not identify both boundaries"
+  ],
+  "receipt": "workspace/artifacts/validation/metal3-clear-battle-20261122/diagnostic-metal3/sessions/lobby-no-native-hook-1795373324244/execution-receipt.json",
+  "trace": "workspace/artifacts/validation/metal3-clear-battle-20261122/diagnostic-metal3/sessions/lobby-no-native-hook-1795373324244/state/data/stack-game.stderr.log",
+  "wholeProcessTraceEvents": {
+    "threaded_context": 1,
+    "tc_ring": 0,
+    "clear_enqueue": 0,
+    "clear_submit": 0,
+    "clear_with_explicit_boundary": 0,
+    "swap": 4590,
+    "measure_begin": 0,
+    "measure_end": 1
+  },
+  "threadedContexts": [
+    {
+      "trackRenderPasses": true,
+      "driverCallsFlushNotify": false,
+      "vulkanDriverID": 14
+    }
+  ],
+  "engineSimulationFrames": 599,
+  "engineElapsedSeconds": 20.000999450684,
+  "slowFrameCorrelation": null,
+  "observationScope": "Observed whole-process diagnostic route counts. No qualified frame-window correlation."
+}

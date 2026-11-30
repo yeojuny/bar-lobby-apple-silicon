@@ -1,0 +1,210 @@
+--- a/src/egl/main/eglapi.c
++++ b/src/egl/main/eglapi.c
+@@ -81,6 +81,7 @@
+  *
+  */
+ 
++#include "util/bar_clear_trace.h"
+ #include <assert.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+@@ -1418,6 +1419,7 @@
+ PUBLIC EGLBoolean EGLAPIENTRY
+ eglSwapBuffers(EGLDisplay dpy, EGLSurface surface)
+ {
++   uint64_t bar_swap_start = bar_clear_clock();
+    _EGLContext *ctx = _eglGetCurrentContext();
+    _EGLDisplay *disp = _eglLockDisplay(dpy);
+    _EGLSurface *surf = _eglLookupSurface(surface, disp);
+@@ -1447,6 +1449,7 @@
+    egl_relax (disp, &surf->Resource) {
+       ret = disp->Driver->SwapBuffers(disp, surf);
+    }
++   bar_clear_trace("swap", bar_clear_clock(), bar_swap_start, ret, 0);
+ 
+    /* EGL_KHR_partial_update
+     * Frame boundary successfully reached,
+--- a/src/gallium/auxiliary/util/u_threaded_context.c
++++ b/src/gallium/auxiliary/util/u_threaded_context.c
+@@ -24,6 +24,7 @@
+  *
+  **************************************************************************/
+ 
++#include "util/bar_clear_trace.h"
+ #include "util/u_threaded_context.h"
+ #include "util/u_cpu_detect.h"
+ #include "util/format/u_format.h"
+@@ -550,6 +551,8 @@
+    tc->batch_generation = (tc->batch_generation + 1) % INT8_MAX;
+    assert(next->batch_idx >= 0 && next->batch_idx < INT8_MAX);
+ }
++
++_Thread_local unsigned bar_clear_tc_ring;
+ 
+ static void
+ tc_batch_flush(struct threaded_context *tc, bool full_copy)
+@@ -5458,8 +5461,11 @@
+        * list structures for the next batches without waiting.
+        */
+       unsigned half_ring = TC_MAX_BUFFER_LISTS / 2;
+-      if (batch->buffer_list_index % half_ring == half_ring - 1)
++      if (batch->buffer_list_index % half_ring == half_ring - 1) {
++         ++bar_clear_tc_ring;
+          pipe->flush(pipe, NULL, PIPE_FLUSH_ASYNC);
++         --bar_clear_tc_ring;
++      }
+    } else {
+       util_queue_fence_signal(fence);
+    }
+--- a/src/gallium/drivers/zink/zink_batch.c
++++ b/src/gallium/drivers/zink/zink_batch.c
+@@ -1,3 +1,4 @@
++#include "util/bar_clear_trace.h"
+ #include "zink_batch.h"
+ #include "zink_context.h"
+ #include "zink_descriptors.h"
+@@ -58,6 +59,7 @@
+ static void
+ reset_batch_state_internal(struct zink_screen *screen, struct zink_batch_state *bs)
+ {
++   bs->bar_clear_origin_ns = 0;
+    MESA_TRACE_FUNC();
+    VkResult result = VKSCR(ResetCommandPool)(screen->dev, bs->cmdpool, 0);
+    if (result != VK_SUCCESS)
+@@ -815,6 +817,9 @@
+    }
+ 
+    simple_mtx_lock(screen->queue_lock);
++   uint64_t bar_origin = bs->bar_clear_origin_ns;
++   bs->bar_clear_origin_ns = 0;
++   uint64_t bar_submit_start = bar_origin ? bar_clear_clock() : 0;
+    VRAM_ALLOC_LOOP(result,
+       VKSCR(QueueSubmit)(screen->queue, num_si, submit, VK_NULL_HANDLE),
+       if (result != VK_SUCCESS) {
+@@ -823,6 +828,8 @@
+       }
+    );
+    simple_mtx_unlock(screen->queue_lock);
++   if (bar_origin)
++      bar_clear_trace("clear_submit", bar_clear_clock(), bar_origin, bar_submit_start, result);
+ 
+    unsigned i = 0;
+    VkSemaphore *sem = bs->signal_semaphores.data;
+--- a/src/gallium/drivers/zink/zink_context.c
++++ b/src/gallium/drivers/zink/zink_context.c
+@@ -21,6 +21,7 @@
+  * USE OR OTHER DEALINGS IN THE SOFTWARE.
+  */
+ 
++#include "util/bar_clear_trace.h"
+ #include "zink_clear.h"
+ #include "zink_context.h"
+ #include "zink_descriptors.h"
+@@ -4529,6 +4530,13 @@
+    struct zink_screen *screen = zink_screen(ctx->base.screen);
+    VkSemaphore export_sem = VK_NULL_HANDLE;
+ 
++   struct zink_batch_state *bar_entry_state = ctx->bs;
++   bool bar_work_before_clear = ctx->bs->has_work || ctx->bs->has_reordered_work || ctx->bs->has_unsync;
++   bool bar_pending = !deferred && ctx->clears_enabled;
++   uint64_t bar_start = bar_pending && !bar_work_before_clear ? bar_clear_clock() : 0;
++   if (bar_clear_tc_ring)
++      bar_clear_trace("tc_ring", bar_clear_clock(), bar_pending, bar_work_before_clear, flags);
++
+    /* triggering clears will force state->has_work */
+    if (!deferred && ctx->clears_enabled) {
+       /* if fbfetch outputs are active, disable them when flushing clears */
+@@ -4550,6 +4558,8 @@
+       ctx->rp_changed |= fbfetch_outputs > 0;
+    }
+ 
++   bool bar_new_work = bar_start && ctx->bs == bar_entry_state &&
++                       (ctx->bs->has_work || ctx->bs->has_reordered_work || ctx->bs->has_unsync);
+    if (flags & PIPE_FLUSH_END_OF_FRAME) {
+ #if HAVE_RENDERDOC_INTEGRATION
+       p_atomic_inc(&screen->renderdoc_frame);
+@@ -4605,8 +4615,15 @@
+       bs = ctx->bs;
+       if (deferred && !(flags & PIPE_FLUSH_FENCE_FD) && pfence)
+          deferred_fence = true;
+-      else
++      else {
++         if (bar_new_work && !(flags & (PIPE_FLUSH_END_OF_FRAME | PIPE_FLUSH_FENCE_FD))) {
++            bs->bar_clear_origin_ns = bar_start;
++            bar_clear_trace("clear_enqueue", bar_clear_clock(), bar_start, bar_clear_tc_ring != 0, flags);
++         } else if (bar_new_work) {
++            bar_clear_trace("clear_with_explicit_boundary", bar_clear_clock(), bar_start, flags, 0);
++         }
+          flush_batch(ctx, false, flags & PIPE_FLUSH_ASYNC);
++      }
+    }
+ 
+    if (pfence) {
+@@ -6418,6 +6435,8 @@
+ 
+    if (tc && (struct zink_context*)tc != ctx) {
+       ctx->track_renderpasses = screen->driver_workarounds.track_renderpasses;
++      bar_clear_trace("threaded_context", bar_clear_clock(), ctx->track_renderpasses,
++                      !screen->driver_workarounds.track_renderpasses, zink_driverid(screen));
+       threaded_context_init_bytes_mapped_limit(tc, 4);
+       ctx->base.set_context_param = zink_set_context_param;
+    }
+--- a/src/gallium/drivers/zink/zink_types.h
++++ b/src/gallium/drivers/zink/zink_types.h
+@@ -612,6 +612,7 @@
+ };
+ 
+ struct zink_batch_state {
++   uint64_t bar_clear_origin_ns;
+    struct zink_fence fence;
+    struct zink_batch_state *next;
+ 
+--- a/src/mesa/main/debug_output.c
++++ b/src/mesa/main/debug_output.c
+@@ -23,6 +23,7 @@
+  */
+ 
+ 
++#include "util/bar_clear_trace.h"
+ #include <stdarg.h>
+ #include <stdio.h>
+ #include "context.h"
+@@ -1243,6 +1244,9 @@
+    struct gl_debug_state *debug;
+    struct gl_debug_message *emptySlot;
+ 
++   if (source == GL_DEBUG_SOURCE_APPLICATION && (id == 26112201 || id == 26112202))
++      bar_clear_trace(id == 26112201 ? "measure_begin" : "measure_end", bar_clear_clock(), 0, 0, 0);
++
+    if (_mesa_is_desktop_gl(ctx))
+       callerstr = "glPushDebugGroup";
+    else
+--- /dev/null
++++ b/src/util/bar_clear_trace.h
+@@ -0,0 +1,26 @@
++#ifndef BAR_CLEAR_TRACE_H
++#define BAR_CLEAR_TRACE_H
++#include <stdint.h>
++#include <inttypes.h>
++#include <stdio.h>
++#include <time.h>
++#include <unistd.h>
++
++extern _Thread_local unsigned bar_clear_tc_ring;
++
++static inline uint64_t
++bar_clear_clock(void)
++{
++   return clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
++}
++
++static inline void
++bar_clear_trace(const char *event, uint64_t t, uint64_t a, uint64_t b, uint64_t c)
++{
++   char line[192];
++   int n = snprintf(line, sizeof(line), "BARCLEAR %s %" PRIu64 " %" PRIu64 " %" PRIu64 " %" PRIu64 "\n",
++                    event, t, a, b, c);
++   if (n > 0 && (size_t)n < sizeof(line))
++      (void)write(STDERR_FILENO, line, n);
++}
++#endif

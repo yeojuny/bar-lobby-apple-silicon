@@ -1,0 +1,25 @@
+{
+  "app": "workspace/artifacts/validation/metal3-clear-battle-20261122/mesa-diagnostic/BAR.app",
+  "parent": "workspace/artifacts/runtime/v104-r-small-bundle-candidate-20261021/BAR.app",
+  "changedEntries": [
+    "Contents/MacOS/BAR",
+    "Contents/Resources/bundled-assets/runtime/mesa-zink/lib/libEGL.1.dylib",
+    "Contents/Resources/bundled-assets/runtime/mesa-zink/lib/libgallium-26.3.0-devel.dylib",
+    "Contents/_CodeSignature/CodeResources"
+  ],
+  "libraries": [
+    {
+      "path": "workspace/artifacts/validation/metal3-clear-battle-20261122/mesa-diagnostic/BAR.app/Contents/Resources/bundled-assets/runtime/mesa-zink/lib/libEGL.1.dylib",
+      "rawSha256": "7117b2497d5a59021e7977eab9e02cf015a6956d6bacf99345a9ad7b8495f2a2",
+      "packagedSha256": "315ddb6bece97c7d1f0118fd7b4ab0e2a04d7e3377636ef398bf007ff795cdf2"
+    },
+    {
+      "path": "workspace/artifacts/validation/metal3-clear-battle-20261122/mesa-diagnostic/BAR.app/Contents/Resources/bundled-assets/runtime/mesa-zink/lib/libgallium-26.3.0-devel.dylib",
+      "rawSha256": "74fa6c197d8ea42003973fed25d557ca2ed31c1255e1958346c5866c93026362",
+      "packagedSha256": "b33fbe2d596c8b26d4451dc08955e71d5e022329d6dddd5cd252f96e6e37bf21"
+    }
+  ],
+  "parentInventoryPreserved": true,
+  "strictSignatureVerified": true,
+  "executablePrefixPreserved": true
+}
