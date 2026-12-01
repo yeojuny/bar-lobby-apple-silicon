@@ -13,3 +13,7 @@ The tool downloads the pinned public catalog and verifies each required pack and
 The text recovery set contains 2,919 paths. It includes the full generated Run58 Mesa NIR source. Unpack the selected files into a new scratch directory using the instructions in [the text recovery guide](text/TEXT-RECOVERY.md). The tool accepts recipient-supplied checkout, home, operating-system and dependency locations. The selected input paths and matching file permissions were checked on restoration.
 
 To recreate the empty build directories from the original 15 graphs, run `python3 restore-directories.py --destination "./layout"`. This step preserves graph structure where the file-only restorers do not need to create a directory. Compiler-discovery traces with private environment information and Finder metadata remain outside this backup. See [the Run58 generator record](run58-nir-generation.json) for the pinned sources and tool versions that reproduced the 51,795,848-byte NIR file.
+
+## Native binaries and game archives
+
+Restore the 147 historical native and build inputs using [the native recovery guide](native/NATIVE-RECOVERY.md). The portable restore accepts a new destination. To run the older engines, supply the formal 1.0.3 app for shared dependencies.

@@ -1,0 +1,202 @@
+{
+  "groups": {
+    "r54": {
+      "libEGL.1.dylib": "archive:build/run54-mesa-zink-20260621/src/egl/libEGL.1.dylib",
+      "libIL.dylib": "app:runtime/deps/lib/libIL.dylib",
+      "libMoltenVK.1.dylib": "archive:build/run58-moltenvk-public-build-20260823/MoltenVK/libMoltenVK.1.4.3.dylib",
+      "libMoltenVK.dylib": "archive:build/run58-moltenvk-public-build-20260823/MoltenVK/libMoltenVK.1.4.3.dylib",
+      "libSDL3.0.dylib": "archive:build/run58-sdl-build-20260823/libSDL3.0.dylib",
+      "libfontconfig.1.dylib": "app:runtime/deps/lib/libfontconfig.1.dylib",
+      "libfreetype.6.dylib": "app:runtime/deps/lib/libfreetype.6.dylib",
+      "libgallium-26.2.0-devel.dylib": "archive:build/run54-mesa-zink-20260621/src/gallium/targets/dri/libgallium-26.2.0-devel.dylib",
+      "libgcc_s.1.1.dylib": "app:engine/2026.07.04/lib/libgcc_s.1.1.dylib",
+      "libintl.8.dylib": "app:runtime/deps/lib/libintl.8.dylib",
+      "libjasper.7.dylib": "app:runtime/deps/lib/libjasper.7.dylib",
+      "libjpeg.8.dylib": "app:runtime/deps/lib/libjpeg.8.dylib",
+      "liblcms2.2.dylib": "app:runtime/deps/lib/liblcms2.2.dylib",
+      "liblzma.5.dylib": "app:runtime/deps/lib/liblzma.5.dylib",
+      "libminizip.1.dylib": "app:runtime/deps/lib/libminizip.1.dylib",
+      "libogg.0.dylib": "app:runtime/audio/lib/libogg.0.dylib",
+      "libopenal.1.dylib": "app:runtime/audio/lib/libopenal.1.dylib",
+      "libpng16.16.dylib": "app:runtime/deps/lib/libpng16.16.dylib",
+      "libstdc++.6.dylib": "app:engine/2026.07.04/lib/libstdc++.6.dylib",
+      "libtiff.6.dylib": "app:runtime/deps/lib/libtiff.6.dylib",
+      "libvorbis.0.dylib": "app:runtime/audio/lib/libvorbis.0.dylib",
+      "libvorbisfile.3.dylib": "app:runtime/audio/lib/libvorbisfile.3.dylib",
+      "libvulkan.1.dylib": "archive:build/run58-vulkan-loader-build-20260823/loader/libvulkan.1.4.360.dylib",
+      "libvulkan.dylib": "archive:build/run58-vulkan-loader-build-20260823/loader/libvulkan.1.4.360.dylib",
+      "libzstd.1.dylib": "app:runtime/deps/lib/libzstd.1.dylib"
+    },
+    "r54min": {
+      "libEGL.1.dylib": "archive:build/run54-mesa-zink-20260621-min26/src/egl/libEGL.1.dylib",
+      "libIL.dylib": "app:runtime/deps/lib/libIL.dylib",
+      "libMoltenVK.1.dylib": "archive:build/run58-moltenvk-public-build-20260823/MoltenVK/libMoltenVK.1.4.3.dylib",
+      "libMoltenVK.dylib": "archive:build/run58-moltenvk-public-build-20260823/MoltenVK/libMoltenVK.1.4.3.dylib",
+      "libSDL3.0.dylib": "archive:build/run58-sdl-build-20260823/libSDL3.0.dylib",
+      "libfontconfig.1.dylib": "app:runtime/deps/lib/libfontconfig.1.dylib",
+      "libfreetype.6.dylib": "app:runtime/deps/lib/libfreetype.6.dylib",
+      "libgallium-26.2.0-devel.dylib": "archive:build/run54-mesa-zink-20260621-min26/src/gallium/targets/dri/libgallium-26.2.0-devel.dylib",
+      "libgcc_s.1.1.dylib": "app:engine/2026.07.04/lib/libgcc_s.1.1.dylib",
+      "libintl.8.dylib": "app:runtime/deps/lib/libintl.8.dylib",
+      "libjasper.7.dylib": "app:runtime/deps/lib/libjasper.7.dylib",
+      "libjpeg.8.dylib": "app:runtime/deps/lib/libjpeg.8.dylib",
+      "liblcms2.2.dylib": "app:runtime/deps/lib/liblcms2.2.dylib",
+      "liblzma.5.dylib": "app:runtime/deps/lib/liblzma.5.dylib",
+      "libminizip.1.dylib": "app:runtime/deps/lib/libminizip.1.dylib",
+      "libogg.0.dylib": "app:runtime/audio/lib/libogg.0.dylib",
+      "libopenal.1.dylib": "app:runtime/audio/lib/libopenal.1.dylib",
+      "libpng16.16.dylib": "app:runtime/deps/lib/libpng16.16.dylib",
+      "libstdc++.6.dylib": "app:engine/2026.07.04/lib/libstdc++.6.dylib",
+      "libtiff.6.dylib": "app:runtime/deps/lib/libtiff.6.dylib",
+      "libvorbis.0.dylib": "app:runtime/audio/lib/libvorbis.0.dylib",
+      "libvorbisfile.3.dylib": "app:runtime/audio/lib/libvorbisfile.3.dylib",
+      "libvulkan.1.dylib": "archive:build/run58-vulkan-loader-build-20260823/loader/libvulkan.1.4.360.dylib",
+      "libvulkan.dylib": "archive:build/run58-vulkan-loader-build-20260823/loader/libvulkan.1.4.360.dylib",
+      "libzstd.1.dylib": "app:runtime/deps/lib/libzstd.1.dylib"
+    },
+    "r58": {
+      "libEGL.1.dylib": "archive:build/run58-mesa-zink-build-20260823/src/egl/libEGL.1.dylib",
+      "libIL.dylib": "app:runtime/deps/lib/libIL.dylib",
+      "libMoltenVK.1.dylib": "archive:build/run58-moltenvk-public-build-20260823/MoltenVK/libMoltenVK.1.4.3.dylib",
+      "libMoltenVK.dylib": "archive:build/run58-moltenvk-public-build-20260823/MoltenVK/libMoltenVK.1.4.3.dylib",
+      "libSDL3.0.dylib": "archive:build/run58-sdl-build-20260823/libSDL3.0.dylib",
+      "libfontconfig.1.dylib": "app:runtime/deps/lib/libfontconfig.1.dylib",
+      "libfreetype.6.dylib": "app:runtime/deps/lib/libfreetype.6.dylib",
+      "libgallium-26.3.0-devel.dylib": "archive:build/run58-mesa-zink-build-20260823/src/gallium/targets/dri/libgallium-26.3.0-devel.dylib",
+      "libgcc_s.1.1.dylib": "app:engine/2026.07.04/lib/libgcc_s.1.1.dylib",
+      "libintl.8.dylib": "app:runtime/deps/lib/libintl.8.dylib",
+      "libjasper.7.dylib": "app:runtime/deps/lib/libjasper.7.dylib",
+      "libjpeg.8.dylib": "app:runtime/deps/lib/libjpeg.8.dylib",
+      "liblcms2.2.dylib": "app:runtime/deps/lib/liblcms2.2.dylib",
+      "liblzma.5.dylib": "app:runtime/deps/lib/liblzma.5.dylib",
+      "libminizip.1.dylib": "app:runtime/deps/lib/libminizip.1.dylib",
+      "libogg.0.dylib": "app:runtime/audio/lib/libogg.0.dylib",
+      "libopenal.1.dylib": "app:runtime/audio/lib/libopenal.1.dylib",
+      "libpng16.16.dylib": "app:runtime/deps/lib/libpng16.16.dylib",
+      "libstdc++.6.dylib": "app:engine/2026.07.04/lib/libstdc++.6.dylib",
+      "libtiff.6.dylib": "app:runtime/deps/lib/libtiff.6.dylib",
+      "libvorbis.0.dylib": "app:runtime/audio/lib/libvorbis.0.dylib",
+      "libvorbisfile.3.dylib": "app:runtime/audio/lib/libvorbisfile.3.dylib",
+      "libvulkan.1.dylib": "archive:build/run58-vulkan-loader-build-20260823/loader/libvulkan.1.4.360.dylib",
+      "libvulkan.dylib": "archive:build/run58-vulkan-loader-build-20260823/loader/libvulkan.1.4.360.dylib",
+      "libzstd.1.dylib": "app:runtime/deps/lib/libzstd.1.dylib"
+    }
+  },
+  "icd": {
+    "ICD": {
+      "api_version": "1.4.0",
+      "is_portability_driver": true,
+      "library_path": "./libMoltenVK.dylib"
+    },
+    "file_format_version": "1.0.0"
+  },
+  "sources": {
+    "app:engine/2026.07.04/lib/libgcc_s.1.1.dylib": {
+      "bytes": 201600,
+      "sha256": "17d6caf3811682b5679485d7a1ea626ae7928ae1e5876f36649f814099a1eede"
+    },
+    "app:engine/2026.07.04/lib/libstdc++.6.dylib": {
+      "bytes": 3586288,
+      "sha256": "3ec4a36aec2025ec8fd3e59a47a1f656da9c7570bef62a891a6448343ac641f8"
+    },
+    "app:runtime/audio/lib/libogg.0.dylib": {
+      "bytes": 53728,
+      "sha256": "a9d71957b44e26ec039c5401b0e232858def213ef7eca0e1d09bcdbee6b5dc5d"
+    },
+    "app:runtime/audio/lib/libopenal.1.dylib": {
+      "bytes": 2940304,
+      "sha256": "d03a1affc1170e7720271b861f73d335c77c07e073177c79df0df676452c45a2"
+    },
+    "app:runtime/audio/lib/libvorbis.0.dylib": {
+      "bytes": 175072,
+      "sha256": "46c2d628106dd0e1888c798fe8d240b6f5da0a460b5ad0cba7bec9e3d1300c42"
+    },
+    "app:runtime/audio/lib/libvorbisfile.3.dylib": {
+      "bytes": 55392,
+      "sha256": "95239e55f51578e65aecba0ce61aa1c2071c72a5fb5e07b9c6aefd1eb4735222"
+    },
+    "app:runtime/deps/lib/libIL.dylib": {
+      "bytes": 401872,
+      "sha256": "90a9acb2de14e3a958531ff08d8a4b413ec0a8aa7c4363a47a7339e37678d63f"
+    },
+    "app:runtime/deps/lib/libfontconfig.1.dylib": {
+      "bytes": 337792,
+      "sha256": "7d7ad783844c2b53f2d3329e9512b978dd9ae7ba299699e19ca90b747acea44a"
+    },
+    "app:runtime/deps/lib/libfreetype.6.dylib": {
+      "bytes": 620256,
+      "sha256": "62594f0a3778b82a9420946e3b6f1519a2189a042293bba0975254366e2e900f"
+    },
+    "app:runtime/deps/lib/libintl.8.dylib": {
+      "bytes": 210816,
+      "sha256": "017c2cce7830691f125326e4baae50321525129542d800928210b9b5ccb9e2f8"
+    },
+    "app:runtime/deps/lib/libjasper.7.dylib": {
+      "bytes": 277872,
+      "sha256": "6f7b13c66d8dafa502cef9875d5c52583f91e549e35c3aeaeebb717507a9df50"
+    },
+    "app:runtime/deps/lib/libjpeg.8.dylib": {
+      "bytes": 468688,
+      "sha256": "96249a6e35a8188466f90d206d0cfa3a7f109460e93c0b0d1d31317100654780"
+    },
+    "app:runtime/deps/lib/liblcms2.2.dylib": {
+      "bytes": 338272,
+      "sha256": "005dd404d91fc475aee6a55b0118cd0d09477989e072ff32285b011c8684fd1d"
+    },
+    "app:runtime/deps/lib/liblzma.5.dylib": {
+      "bytes": 166528,
+      "sha256": "dd22a0dcac5f1cc274cf85114a30f75a15e4a82083948f8bf262c674e8b87186"
+    },
+    "app:runtime/deps/lib/libminizip.1.dylib": {
+      "bytes": 72720,
+      "sha256": "d1463db461aa74fe8ebd623708b242430256f0cb4d43985a804272d0cf647040"
+    },
+    "app:runtime/deps/lib/libpng16.16.dylib": {
+      "bytes": 190272,
+      "sha256": "e1e15a9ccb6c6e6fcd423a89bdf217b6b790544692834e60836833911ba3557b"
+    },
+    "app:runtime/deps/lib/libtiff.6.dylib": {
+      "bytes": 521264,
+      "sha256": "81f0af5c881e0d71a80a217edbcc6dacc206e5e0a6932ff057a4c751aa29dd17"
+    },
+    "app:runtime/deps/lib/libzstd.1.dylib": {
+      "bytes": 631664,
+      "sha256": "1a15ff1172692b8015d712dced6bce1bf34ecdd05d11181fc462258d605f56d6"
+    },
+    "archive:build/run54-mesa-zink-20260621-min26/src/egl/libEGL.1.dylib": {
+      "exactSHA256": "3606f2a0fb6189d3dcdad52bd6951b3c3088fc3616163d22d4bcf0847f32b05e",
+      "portableSHA256": "3d04d6287ad1897a14a30e753afa2eba08e3a41365a95e9592abfce7766a9c89"
+    },
+    "archive:build/run54-mesa-zink-20260621-min26/src/gallium/targets/dri/libgallium-26.2.0-devel.dylib": {
+      "exactSHA256": "1630bfe6c04940065acb8f14c9231423eb8df4db63c91aec84cf27e726f8b80c",
+      "portableSHA256": "1630bfe6c04940065acb8f14c9231423eb8df4db63c91aec84cf27e726f8b80c"
+    },
+    "archive:build/run54-mesa-zink-20260621/src/egl/libEGL.1.dylib": {
+      "exactSHA256": "51f020034f6d6da2e5bf5023ea4a4ef6c85eeb16ef5be4b888f4a50e94d777c0",
+      "portableSHA256": "4ffce4a297d32f169827405ac78b95f262b6db839ef303c72055866783a9ae81"
+    },
+    "archive:build/run54-mesa-zink-20260621/src/gallium/targets/dri/libgallium-26.2.0-devel.dylib": {
+      "exactSHA256": "b1e5bfe41bdf3daabb30eaef04fd3fc5231e954e6e34169d4d071dd8b635f973",
+      "portableSHA256": "b1e5bfe41bdf3daabb30eaef04fd3fc5231e954e6e34169d4d071dd8b635f973"
+    },
+    "archive:build/run58-mesa-zink-build-20260823/src/egl/libEGL.1.dylib": {
+      "exactSHA256": "13e6abaf8aea2baf9f17c335d63006ba9fa36f2c7eacf6d1726aa9a5e15def38",
+      "portableSHA256": "af7c2e5d7afe7e5a6cdf017fee45e0d91377edc615c9e21c77a237c9ba5d30ee"
+    },
+    "archive:build/run58-mesa-zink-build-20260823/src/gallium/targets/dri/libgallium-26.3.0-devel.dylib": {
+      "exactSHA256": "ccb5e676eda7cff9b799206d5455cf6748cdbcbe5fc2c2b3820b98fc38b97c37",
+      "portableSHA256": "3dda40c2b6e79c3c72a087caf4a0c469792e3456490b6eb0a441f66da229ca92"
+    },
+    "archive:build/run58-moltenvk-public-build-20260823/MoltenVK/libMoltenVK.1.4.3.dylib": {
+      "exactSHA256": "75971fd3f41bf58a9b2fb78d47564a02e94778d2cbb5149bb5130c745b08ce4a",
+      "portableSHA256": "75971fd3f41bf58a9b2fb78d47564a02e94778d2cbb5149bb5130c745b08ce4a"
+    },
+    "archive:build/run58-sdl-build-20260823/libSDL3.0.dylib": {
+      "exactSHA256": "8fe27262959c8339b49ef0fb398ea689287ac9a060a2650c910a3fbd09caa9cf",
+      "portableSHA256": "8fe27262959c8339b49ef0fb398ea689287ac9a060a2650c910a3fbd09caa9cf"
+    },
+    "archive:build/run58-vulkan-loader-build-20260823/loader/libvulkan.1.4.360.dylib": {
+      "portableSHA256": "9765ed451cbdf077122027f47031bc8693473b68985af604e6646ff6ecb3d9cb"
+    }
+  }
+}
