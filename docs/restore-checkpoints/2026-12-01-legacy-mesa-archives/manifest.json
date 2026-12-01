@@ -1,0 +1,34 @@
+{
+  "archives": [
+    {
+      "name": "run90-mesa",
+      "path": "artifacts/runtime/run90-devel-stack-20260910/archives/Mesa-be1a74eb82898abf4e2a9490659dbbff6bc08646.tar.gz",
+      "commit": "be1a74eb82898abf4e2a9490659dbbff6bc08646",
+      "url": "https://gitlab.freedesktop.org/api/v4/projects/mesa%2Fmesa/repository/archive.tar.gz?sha=be1a74eb82898abf4e2a9490659dbbff6bc08646",
+      "bytes": 133976807,
+      "sha256": "27d946632353ad0368ed7e72fefc7de9141349a9f5ddd5b762001872210b8559",
+      "mode": 420,
+      "references": [
+        "artifacts/runtime/run90-devel-stack-20260910/source-lock.json",
+        "artifacts/runtime/run90-devel-stack-20260910/source-archives.sha256",
+        "tools/prepare-run90-devel-stack.sh",
+        "reports/run90-devel-stack-code-audit-20260910.md"
+      ]
+    },
+    {
+      "name": "run92-mesa",
+      "path": "artifacts/runtime/run92-stack-intake-20260919/archives/Mesa-590bf21d918c86908d96d1f4590ecd25b9657171.tar.gz",
+      "commit": "590bf21d918c86908d96d1f4590ecd25b9657171",
+      "url": "https://gitlab.freedesktop.org/api/v4/projects/mesa%2Fmesa/repository/archive.tar.gz?sha=590bf21d918c86908d96d1f4590ecd25b9657171",
+      "bytes": 134140692,
+      "sha256": "56f16547e11bc95a1c9f450355798ef7f996926b7e9e640d6b99e28a717a8f31",
+      "mode": 420,
+      "references": [
+        "artifacts/runtime/run92-stack-intake-20260919/source-prepared.json",
+        "artifacts/runtime/run92-stack-intake-20260919/logs/download-Mesa.log",
+        "artifacts/runtime/run92-stack-intake-20260919/logs/extract-Mesa.log",
+        "reports/run91-protected-baseline-and-run92-intake-20260919.md"
+      ]
+    }
+  ]
+}
