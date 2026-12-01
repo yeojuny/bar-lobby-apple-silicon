@@ -15,7 +15,7 @@ from urllib.request import ProxyHandler, Request, build_opener
 BASE = ("https://raw.githubusercontent.com/yeojuny/bar-lobby-apple-silicon/"
         "d7ca65557495849b4330cf8786717dc149fda9cd/docs/restore-checkpoints/2026-11-04-storage-slim/")
 MANIFEST_SHA = "94c0dd6e8e030fb610c5a283a89ad5f56b3bd31b8e80da59285db6d0c89eb222"
-SELECTION_SHA = "718a6a9632775a135c5ff56939c5c8e0e87c09738452377e472e9b28868914d9"
+SELECTION_SHA = "d497eb1be69a8ff62beead2986b5ac5ecdec96536717e9227c1eb8f881b67129"
 DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
 
 
@@ -135,4 +135,10 @@ if __name__ == "__main__":
     parser.add_argument("--destination", required=True, type=Path,
                         help="Workspace root or scratch directory. Its parent must exist.")
     rows = selection()
-    print(json.dumps(restore(parser.parse_args().destination, rows, download(rows))))
+    contents = download([r for r in rows if r[3] == "catalog"])
+    header = Path(__file__).with_name("gflags_completions.h").read_bytes()
+    header_hash = sha(header)
+    if {r[1] for r in rows if r[3] == "bundled"} != {header_hash}:
+        raise ValueError("Bundled example header does not match the selection")
+    contents[header_hash] = header
+    print(json.dumps(restore(parser.parse_args().destination, rows, contents)))

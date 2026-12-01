@@ -1,0 +1,20 @@
+{
+  "mesaCommit": "ebcfbe601daeb0eb2854e5a3da7f6f3b597b4976",
+  "generatorURLs": [
+    "https://gitlab.freedesktop.org/mesa/mesa/-/raw/ebcfbe601daeb0eb2854e5a3da7f6f3b597b4976/src/compiler/nir/nir_opt_algebraic.py",
+    "https://gitlab.freedesktop.org/mesa/mesa/-/raw/ebcfbe601daeb0eb2854e5a3da7f6f3b597b4976/src/compiler/nir/nir_opcodes.py",
+    "https://gitlab.freedesktop.org/mesa/mesa/-/raw/ebcfbe601daeb0eb2854e5a3da7f6f3b597b4976/src/compiler/nir/nir_algebraic.py"
+  ],
+  "generatorSHA256": {
+    "nir_opt_algebraic.py": "ae87b79e6cb2ec2c313df6090a0a010588d6cfc52645c67abefdbb762c98292e",
+    "nir_opcodes.py": "2af26b4bc61cc09536bf1e20c59b150d2394c76f6830896f7e4fd153bb08c098",
+    "nir_algebraic.py": "19fa1cc9800d45abe8dfd38ce39154ddfd5b2627790b7499dceaf029cc16008a"
+  },
+  "regeneratedBytes": 51795848,
+  "regeneratedSHA256": "8ff36c8395fa98a3e3109cf7071b86ab896447fea906bc994895e4d57a9eddf9",
+  "localSHA256": "8ff36c8395fa98a3e3109cf7071b86ab896447fea906bc994895e4d57a9eddf9",
+  "exact": true,
+  "python": "3.12.4",
+  "Mako": "1.3.10",
+  "command": "python3 nir_opt_algebraic.py --out nir_opt_algebraic.c"
+}
