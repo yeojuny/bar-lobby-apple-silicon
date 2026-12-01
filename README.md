@@ -1,48 +1,39 @@
-# Historical BAR macOS reviews and reports
+# Historical BAR macOS reports with portable project references
 
-This archive was prepared at 2026-12-01T20:05:27+00:00 and contains 32 historical Markdown documents from before the v1.0.3 packaging cutoff. These records describe the work and evidence available on their original dates. Later decisions can supersede them.
+This archival copy was prepared at 2026-12-01T20:25:15+00:00. It includes 23 completed historical reports dated 2026-09-10 through 2026-10-13 from before the v1.0.3 packaging cutoff.
 
-The catalog records the original project-relative path, document date, filesystem modification time in UTC and nanoseconds, file mode, byte length and SHA-256 for every original. Historical filenames record calendar dates without a time zone. An original filesystem timestamp is supplied independently. The Git commit records when the archive was committed.
+Project-relative references appear as plain text or use the shell variable `${PROJECT_ROOT}`. The original technical text and reference targets can be reconstructed using the historical checkout root supplied privately by its owner. The catalog records source modes and UTC modification times, normalized byte counts and hashes, and reversible edits. Dates taken from filenames have day precision unless an explicit timestamp is present. A missing filename date uses the filesystem time, as marked in the catalog.
 
-Download manifest.json and restore.py at the same immutable commit. Restore into a new scratch directory using the full 40-character archive commit displayed by GitHub.
+Download manifest.json and restore.py from the same immutable commit. Give the tool the full archive commit and an unused local destination. The checkout root must match the path spelling in the historical files. No root is embedded in the archive.
 
 ```sh
-python3 restore.py --commit <archive-commit> --destination /path/to/new/scratch
+python3 restore.py --commit <full-archive-commit> --project-root "$PROJECT_ROOT" --destination <new-scratch-directory> --verify-originals <private-original-verification.json>
 ```
 
-The script downloads each selected original from that commit and checks its exact bytes, mode and modification time in scratch. The archive contains only the listed documents. Private chats, images and local account data are outside it.
+The optional private verification catalog compares original hashes after reconstruction. Without it, the tool verifies the publicly stored normalized bytes and reports that original hash verification was skipped. Historical instructions describe the circumstances on the dates shown.
 
-| Document date | Original report | Bytes |
-| --- | --- | ---: |
-| 2026-06-27 | [reports/gl-primitive-fan-quad-audit-20260627.md](original/reports/gl-primitive-fan-quad-audit-20260627.md) | 19,312 |
-| 2026-08-23 | [reports/run59-luaui-lane-split-20260823.md](original/reports/run59-luaui-lane-split-20260823.md) | 1,662 |
-| 2026-08-24 | [reports/run62-pip-ordermenu-grid-recovery-20260824.md](original/reports/run62-pip-ordermenu-grid-recovery-20260824.md) | 2,685 |
-| 2026-08-24 | [reports/run62-unit-stats-runtime-anchor-fix-20260824.md](original/reports/run62-unit-stats-runtime-anchor-fix-20260824.md) | 1,695 |
-| 2026-09-13 | [reports/run91-fullscreen-and-buffer-status-20260913.md](original/reports/run91-fullscreen-and-buffer-status-20260913.md) | 5,112 |
-| 2026-09-20 | [reports/run94-background-shore-to-shore-20260920.md](original/reports/run94-background-shore-to-shore-20260920.md) | 7,508 |
-| 2026-09-20 | [reports/run94-buildsquare-cpu-boundary-results-20260920.md](original/reports/run94-buildsquare-cpu-boundary-results-20260920.md) | 5,044 |
-| 2026-09-22 | [reports/run94-status-panel-background-source-analysis-20260922.md](original/reports/run94-status-panel-background-source-analysis-20260922.md) | 7,587 |
-| 2026-09-23 | [reports/run94-chobby-determinism-candidate-build-20260923.md](original/reports/run94-chobby-determinism-candidate-build-20260923.md) | 9,949 |
-| 2026-09-29 | [reports/scav-animation-completed-hash-reconstruction-20260929.md](original/reports/scav-animation-completed-hash-reconstruction-20260929.md) | 5,167 |
-| 2026-09-30 | [reports/scav-replay-reuse-boundary-20260930.md](original/reports/scav-replay-reuse-boundary-20260930.md) | 2,295 |
-| 2026-10-02 | [artifacts/validation/run95-los-source-review-20261002/component-priority-review.md](original/artifacts/validation/run95-los-source-review-20261002/component-priority-review.md) | 4,439 |
-| 2026-10-02 | [reports/run95-build-environment-audit-20261002.md](original/reports/run95-build-environment-audit-20261002.md) | 4,391 |
-| 2026-10-02 | [reports/run95-luavbo-build-package-review-20261002.md](original/reports/run95-luavbo-build-package-review-20261002.md) | 3,379 |
-| 2026-10-02 | [reports/run96-validation-review-20261002.md](original/reports/run96-validation-review-20261002.md) | 3,909 |
-| 2026-10-03 | [reports/metal4-r29-submission-implementation-20261003.md](original/reports/metal4-r29-submission-implementation-20261003.md) | 9,624 |
-| 2026-10-03 | [reports/metal4-r32-cpu-cost-followup-20261003.md](original/reports/metal4-r32-cpu-cost-followup-20261003.md) | 8,181 |
-| 2026-10-03 | [reports/metal4-r32-independent-integration-review-20261003.md](original/reports/metal4-r32-independent-integration-review-20261003.md) | 5,672 |
-| 2026-10-03 | [reports/metal4-r33-independent-integration-review-20261003.md](original/reports/metal4-r33-independent-integration-review-20261003.md) | 4,727 |
-| 2026-10-03 | [reports/metal4-r33-inline-byte-cache-registration-20261003.md](original/reports/metal4-r33-inline-byte-cache-registration-20261003.md) | 4,953 |
-| 2026-10-03 | [reports/metal4-r34-host-bookkeeping-reuse-20261003.md](original/reports/metal4-r34-host-bookkeeping-reuse-20261003.md) | 5,246 |
-| 2026-10-03 | [reports/metal4-r35-submit-fusion-20261003.md](original/reports/metal4-r35-submit-fusion-20261003.md) | 5,621 |
-| 2026-10-03 | [reports/metal4-r36-lazy-primary-tables-20261003.md](original/reports/metal4-r36-lazy-primary-tables-20261003.md) | 2,303 |
-| 2026-10-04 | [reports/metal4-r46-native-phase-timing-20261004.md](original/reports/metal4-r46-native-phase-timing-20261004.md) | 4,415 |
-| 2026-10-05 | [artifacts/validation/r64-direct-recording-20261005/astra-instance-lease-fix-review.md](original/artifacts/validation/r64-direct-recording-20261005/astra-instance-lease-fix-review.md) | 7,708 |
-| 2026-10-15 | [artifacts/validation/release-readiness-audit-20261015/final-integration-review.md](original/artifacts/validation/release-readiness-audit-20261015/final-integration-review.md) | 10,563 |
-| 2026-10-15 | [artifacts/validation/release-readiness-audit-20261015/lobby-shield-review.md](original/artifacts/validation/release-readiness-audit-20261015/lobby-shield-review.md) | 5,523 |
-| 2026-10-15 | [artifacts/validation/release-readiness-audit-20261015/lobby-window-observer-review.md](original/artifacts/validation/release-readiness-audit-20261015/lobby-window-observer-review.md) | 2,003 |
-| 2026-10-15 | [artifacts/validation/release-readiness-audit-20261015/portable-guard-review.md](original/artifacts/validation/release-readiness-audit-20261015/portable-guard-review.md) | 1,835 |
-| 2026-10-15 | [artifacts/validation/release-readiness-audit-20261015/probe-removal-review.md](original/artifacts/validation/release-readiness-audit-20261015/probe-removal-review.md) | 7,580 |
-| 2026-10-15 | [artifacts/validation/release-readiness-audit-20261015/root-execution-binding-review.md](original/artifacts/validation/release-readiness-audit-20261015/root-execution-binding-review.md) | 2,820 |
-| 2026-10-17 | [reports/release-v1.0.0-20261017.md](original/reports/release-v1.0.0-20261017.md) | 5,640 |
+| Document date | Normalized report |
+| --- | --- |
+| 2026-09-10 | [reports/run91-macos27-toolchain-20260910.md](normalized/reports/run91-macos27-toolchain-20260910.md) |
+| 2026-09-11 | [reports/run91-lobby-engine-selection-deployed-2026-09-11T22-42-40-189Z.md](normalized/reports/run91-lobby-engine-selection-deployed-2026-09-11T22-42-40-189Z.md) |
+| 2026-09-20 | [reports/run94-cus-overlay-structure-20260920.md](normalized/reports/run94-cus-overlay-structure-20260920.md) |
+| 2026-09-20 | [reports/run94-gl4-app-integration-20260920.md](normalized/reports/run94-gl4-app-integration-20260920.md) |
+| 2026-09-21 | [reports/run94-dpau-template-prune-candidate-20260921.md](normalized/reports/run94-dpau-template-prune-candidate-20260921.md) |
+| 2026-09-22 | [reports/run94-zink-vertex-input-0011-build-20260922.md](normalized/reports/run94-zink-vertex-input-0011-build-20260922.md) |
+| 2026-09-25 | [reports/run94-chobby-20260704-static-preflight-2026-09-25T06-45-28-983Z.md](normalized/reports/run94-chobby-20260704-static-preflight-2026-09-25T06-45-28-983Z.md) |
+| 2026-09-27 | [artifacts/validation/run94-official-ui-parity-20260925/unattended-order-20260927/chobby-background-entry-audit.md](normalized/artifacts/validation/run94-official-ui-parity-20260925/unattended-order-20260927/chobby-background-entry-audit.md) |
+| 2026-09-27 | [reports/run94-pip-resource-background-acceptance-20260927.md](normalized/reports/run94-pip-resource-background-acceptance-20260927.md) |
+| 2026-09-28 | [reports/run94-storage-retirement-link-safe-20260928.md](normalized/reports/run94-storage-retirement-link-safe-20260928.md) |
+| 2026-09-29 | [reports/scav-animation-startbuilding-signal-mask-20260929.md](normalized/reports/scav-animation-startbuilding-signal-mask-20260929.md) |
+| 2026-09-30 | [reports/scav-native-background-replay-launch-20260930.md](normalized/reports/scav-native-background-replay-launch-20260930.md) |
+| 2026-10-01 | [reports/run94-canonical-resource-integration-20261001.md](normalized/reports/run94-canonical-resource-integration-20261001.md) |
+| 2026-10-02 | [reports/run94-moltenvk-three-delta-source-20261002.md](normalized/reports/run94-moltenvk-three-delta-source-20261002.md) |
+| 2026-10-04 | [reports/metal4-r44-texture-cache-findings-20261004.md](normalized/reports/metal4-r44-texture-cache-findings-20261004.md) |
+| 2026-10-04 | [reports/metal4-r51-ownership-execution-20261004.md](normalized/reports/metal4-r51-ownership-execution-20261004.md) |
+| 2026-10-05 | [artifacts/validation/r65-independent-review-20261005/astra-review.md](normalized/artifacts/validation/r65-independent-review-20261005/astra-review.md) |
+| 2026-10-05 | [reports/scav-whole-replay-frame-profile-20261005.md](normalized/reports/scav-whole-replay-frame-profile-20261005.md) |
+| 2026-10-05 | [reports/scav-whole-replay-run95-r58-metal3-20261005.md](normalized/reports/scav-whole-replay-run95-r58-metal3-20261005.md) |
+| 2026-10-06 | [artifacts/validation/r67-astra-allocator-sharing-design-20261006/recording-review.md](normalized/artifacts/validation/r67-astra-allocator-sharing-design-20261006/recording-review.md) |
+| 2026-10-08 | [reports/r82-zink-copy-region-independent-review-20261008.md](normalized/reports/r82-zink-copy-region-independent-review-20261008.md) |
+| 2026-10-09 | [artifacts/validation/r94-metal3-metal4-performance-review-20261009/measurement-review.md](normalized/artifacts/validation/r94-metal3-metal4-performance-review-20261009/measurement-review.md) |
+| 2026-10-13 | [artifacts/validation/r92-group-hit-validity-game-battery-20261013/report-blocked-original.md](normalized/artifacts/validation/r92-group-hit-validity-game-battery-20261013/report-blocked-original.md) |
