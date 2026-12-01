@@ -1,0 +1,299 @@
+--- a/rts/Rendering/GlobalRendering.cpp
++++ b/rts/Rendering/GlobalRendering.cpp
+@@ -786,5 +786,21 @@
+-#if defined(__APPLE__) && defined(RECOIL_MACOS_SDL3_EGL)
+-		macSDL3EGLBridge->SwapBuffers();
+-#else
+-		SDL_GL_SwapWindow(sdlWindow);
+-#endif
++#if defined(__APPLE__) && defined(RECOIL_MACOS_SDL3_EGL)
++		// Run65 contract: the native fullscreen drawable includes the notch,
++		// but the game viewport does not. Preserve caller state when clearing it.
++		const int safeViewportTop = viewPosY + viewSizeY;
++		if (fullScreen && !dualScreenMode && safeViewportTop < winSizeY) {
++			GLint previousDrawFramebuffer = 0;
++			glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &previousDrawFramebuffer);
++			glPushAttrib(GL_COLOR_BUFFER_BIT | GL_SCISSOR_BIT);
++			glBindFramebuffer(GL_DRAW_FRAMEBUFFER_EXT, 0);
++			glEnable(GL_SCISSOR_TEST);
++			LoadDefaultFramebufferScissor(0, safeViewportTop, winSizeX, winSizeY - safeViewportTop);
++			glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
++			glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
++			glClear(GL_COLOR_BUFFER_BIT);
++			glPopAttrib();
++			glBindFramebuffer(GL_DRAW_FRAMEBUFFER_EXT, previousDrawFramebuffer);
++		}
++		macSDL3EGLBridge->SwapBuffers();
++#else
++		SDL_GL_SwapWindow(sdlWindow);
++#endif
+@@ -1361,60 +1377,114 @@
+-void CGlobalRendering::SetWindowAttributes(SDL_Window* window)
+-{
+-	// Get wanted state
+-	borderless = configHandler->GetBool("WindowBorderless");
+-	fullScreen = configHandler->GetBool("Fullscreen");
+-	winPosX = configHandler->GetInt("WindowPosX");
+-	winPosY = configHandler->GetInt("WindowPosY");
+-
+-	// update display count
+-	numDisplays = SDL_GetNumVideoDisplays();
+-
+-	// get desired resolution
+-	// note that the configured fullscreen resolution is just
+-	// ignored by SDL if not equal to the user's screen size
+-	const int2 maxRes = GetMaxWinRes();
+-	      int2 newRes = GetCfgWinRes();
+-
+-#if defined(__APPLE__) && defined(RECOIL_MACOS_SDL3_EGL)
+-	SDL_Rect safeBounds = MacSDL3EGL::GetSafeDisplayBounds(window);
+-	if (fullScreen || borderless) {
+-		winPosX = safeBounds.x;
+-		winPosY = safeBounds.y;
+-		newRes = {safeBounds.w, safeBounds.h};
+-	}
+-#endif
+-
+-	LOG("[GR::%s][1] cfgFullScreen=%d numDisplays=%d winPos=<%d,%d> newRes=<%d,%d>", __func__, fullScreen, numDisplays, winPosX, winPosY, newRes.x, newRes.y);
+-	GetWindowPosSizeBounded(winPosX, winPosY, newRes.x, newRes.y);
+-	LOG("[GR::%s][2] cfgFullScreen=%d numDisplays=%d winPos=<%d,%d> newRes=<%d,%d>", __func__, fullScreen, numDisplays, winPosX, winPosY, newRes.x, newRes.y);
+-
+-//	if (SDL_SetWindowFullscreen(window, 0) != 0)
+-//		LOG("[GR::%s][3][SDL_SetWindowFullscreen] err=\"%s\"", __func__, SDL_GetError());
+-
+-	SDL_RestoreWindow(window);
+-	SDL_SetWindowMinimumSize(window, minRes.x, minRes.y);
+-
+-	SDL_SetWindowPosition(window, winPosX, winPosY);
+-	SDL_SetWindowSize(window, newRes.x, newRes.y);
+-
+-#if defined(__APPLE__) && defined(RECOIL_MACOS_SDL3_EGL)
+-	if (SDL_SetWindowFullscreen(window, 0) != 0)
+-		LOG("[GR::%s][4][SDL_SetWindowFullscreen] err=\"%s\"", __func__, SDL_GetError());
+-	SDL_SetWindowBordered(window, (borderless || fullScreen) ? SDL_FALSE : SDL_TRUE);
+-	MacSDL3EGL::LogDisplayGeometry(window, "SetWindowAttributes");
+-#else
+-	if (SDL_SetWindowFullscreen(window, (borderless ? SDL_WINDOW_FULLSCREEN_DESKTOP : SDL_WINDOW_FULLSCREEN) * fullScreen) != 0)
+-		LOG("[GR::%s][4][SDL_SetWindowFullscreen] err=\"%s\"", __func__, SDL_GetError());
+-
+-	SDL_SetWindowBordered(window, borderless ? SDL_FALSE : SDL_TRUE);
+-#endif
+-
+-	if (newRes == maxRes
+-#if defined(__APPLE__) && defined(RECOIL_MACOS_SDL3_EGL)
+-		&& !fullScreen && !borderless
+-#endif
+-	)
+-		SDL_MaximizeWindow(window);
+-
+-	WindowManagerHelper::SetWindowResizable(window, !borderless && !fullScreen);
+-}
++void CGlobalRendering::SetWindowAttributes(SDL_Window* window)
++{
++	// Get wanted state
++	borderless = configHandler->GetBool("WindowBorderless");
++	fullScreen = configHandler->GetBool("Fullscreen");
++	winPosX = configHandler->GetInt("WindowPosX");
++	winPosY = configHandler->GetInt("WindowPosY");
++
++	// update display count
++	numDisplays = SDL_GetNumVideoDisplays();
++
++	// get desired resolution
++	// note that the configured fullscreen resolution is just
++	// ignored by SDL if not equal to the user's screen size
++	const int2 maxRes = GetMaxWinRes();
++	      int2 newRes = GetCfgWinRes();
++
++#if defined(__APPLE__) && defined(RECOIL_MACOS_SDL3_EGL)
++	SDL_Rect displayBounds;
++	GetDisplayBounds(displayBounds);
++	SDL_Rect safeBounds = MacSDL3EGL::GetSafeDisplayBounds(window);
++	if (fullScreen) {
++		const int2 requestedRes = newRes;
++		const int displayIndex = GetCurrentDisplayIndex();
++		const int baseTopInset = std::max(0, displayBounds.h - safeBounds.h);
++		SDL_DisplayMode selectedMode = {};
++		bool modeSelected = false;
++
++		const int modeCount = SDL_GetNumDisplayModes(displayIndex);
++		for (int modeIndex = 0; modeIndex < modeCount; ++modeIndex) {
++			SDL_DisplayMode candidate = {};
++			if (SDL_GetDisplayMode(displayIndex, modeIndex, &candidate) != 0)
++				continue;
++			if (candidate.w != requestedRes.x)
++				continue;
++
++			const int scaledTopInset = (displayBounds.h > 0)
++				? ((baseTopInset * candidate.h + (displayBounds.h / 2)) / displayBounds.h)
++				: 0;
++			const int candidateSafeHeight = candidate.h - scaledTopInset;
++			const bool exactFullMode = candidate.h == requestedRes.y;
++			const bool matchingSafeMode = std::abs(candidateSafeHeight - requestedRes.y) <= 2;
++
++			if (exactFullMode || (matchingSafeMode && !modeSelected)) {
++				selectedMode = candidate;
++				modeSelected = true;
++				if (exactFullMode)
++					break;
++			}
++		}
++
++		if (!modeSelected)
++			modeSelected = (SDL_GetDesktopDisplayMode(displayIndex, &selectedMode) == 0);
++
++		if (modeSelected) {
++			if (!SDL_SetWindowFullscreenMode(window, &selectedMode))
++				LOG("[GR::%s][macOS fullscreen mode] SDL_SetWindowFullscreenMode err=\"%s\"", __func__, SDL_GetError());
++			newRes = {selectedMode.w, selectedMode.h};
++		}
++
++		winPosX = displayBounds.x;
++		winPosY = displayBounds.y;
++		LOG("[GR::%s][macOS fullscreen mode] requestedRender=<%d,%d> container=<%d,%d> safe=<%d,%d>",
++			__func__, requestedRes.x, requestedRes.y, newRes.x, newRes.y, safeBounds.w, safeBounds.h);
++	} else if (borderless) {
++		winPosX = safeBounds.x;
++		winPosY = safeBounds.y;
++		newRes = {safeBounds.w, safeBounds.h};
++	}
++#endif
++
++	LOG("[GR::%s][1] cfgFullScreen=%d numDisplays=%d winPos=<%d,%d> newRes=<%d,%d>", __func__, fullScreen, numDisplays, winPosX, winPosY, newRes.x, newRes.y);
++#if defined(__APPLE__) && defined(RECOIL_MACOS_SDL3_EGL)
++	if (!fullScreen)
++		GetWindowPosSizeBounded(winPosX, winPosY, newRes.x, newRes.y);
++#else
++	GetWindowPosSizeBounded(winPosX, winPosY, newRes.x, newRes.y);
++#endif
++	LOG("[GR::%s][2] cfgFullScreen=%d numDisplays=%d winPos=<%d,%d> newRes=<%d,%d>", __func__, fullScreen, numDisplays, winPosX, winPosY, newRes.x, newRes.y);
++
++//	if (SDL_SetWindowFullscreen(window, 0) != 0)
++//		LOG("[GR::%s][3][SDL_SetWindowFullscreen] err=\"%s\"", __func__, SDL_GetError());
++
++	SDL_RestoreWindow(window);
++	SDL_SetWindowMinimumSize(window, minRes.x, minRes.y);
++
++	SDL_SetWindowPosition(window, winPosX, winPosY);
++	SDL_SetWindowSize(window, newRes.x, newRes.y);
++
++#if defined(__APPLE__) && defined(RECOIL_MACOS_SDL3_EGL)
++	SDL_SetHint("SDL_VIDEO_MAC_FULLSCREEN_SPACES", "1");
++	if (SDL_SetWindowFullscreen(window, fullScreen ? SDL_WINDOW_FULLSCREEN : 0) != 0)
++		LOG("[GR::%s][4][SDL_SetWindowFullscreen] err=\"%s\"", __func__, SDL_GetError());
++	if (!fullScreen)
++		SDL_SetWindowBordered(window, borderless ? SDL_FALSE : SDL_TRUE);
++	if (macSDL3EGLBridge != nullptr)
++		macSDL3EGLBridge->UpdateDrawableSize("SetWindowAttributes");
++	MacSDL3EGL::LogDisplayGeometry(window, "SetWindowAttributes");
++#else
++	if (SDL_SetWindowFullscreen(window, (borderless ? SDL_WINDOW_FULLSCREEN_DESKTOP : SDL_WINDOW_FULLSCREEN) * fullScreen) != 0)
++		LOG("[GR::%s][4][SDL_SetWindowFullscreen] err=\"%s\"", __func__, SDL_GetError());
++
++	SDL_SetWindowBordered(window, borderless ? SDL_FALSE : SDL_TRUE);
++#endif
++
++	if (newRes == maxRes
++#if defined(__APPLE__) && defined(RECOIL_MACOS_SDL3_EGL)
++		&& !fullScreen && !borderless
++#endif
++	)
++		SDL_MaximizeWindow(window);
++
++	WindowManagerHelper::SetWindowResizable(window, !borderless && !fullScreen);
++}
+@@ -1607,5 +1677,26 @@
+-void CGlobalRendering::UpdateViewPortGeometry()
+-{
+-	viewPosY = 0;
+-	viewSizeY = winSizeY;
+-	viewWindowOffsetY = 0;
++void CGlobalRendering::UpdateViewPortGeometry()
++{
++	viewPosY = 0;
++	viewSizeY = winSizeY;
++	viewWindowOffsetY = 0;
++
++#if defined(__APPLE__) && defined(RECOIL_MACOS_SDL3_EGL)
++	if (fullScreen && !dualScreenMode && macSDL3EGLBridge != nullptr) {
++		const MacSDL3EGL::DisplayGeometry geometry = MacSDL3EGL::QueryDisplayGeometry(sdlWindow);
++		const int safeOffsetX = std::max(0, geometry.safeBounds.x - geometry.displayBounds.x);
++		const int safeOffsetY = std::max(0, geometry.safeBounds.y - geometry.displayBounds.y);
++
++		if (geometry.safeBounds.w > 0 && geometry.safeBounds.h > 0 &&
++			winSizeX >= safeOffsetX + geometry.safeBounds.w &&
++			winSizeY >= safeOffsetY + geometry.safeBounds.h) {
++			viewPosX = safeOffsetX;
++			viewPosY = std::max(0, winSizeY - (safeOffsetY + geometry.safeBounds.h));
++			viewSizeX = geometry.safeBounds.w;
++			viewSizeY = geometry.safeBounds.h;
++			viewWindowOffsetY = safeOffsetY;
++			LOG("[GR::%s][macOS safe viewport] window=%dx%d view=<%d,%d %dx%d> mouseTopOffset=%d",
++				__func__, winSizeX, winSizeY, viewPosX, viewPosY, viewSizeX, viewSizeY, viewWindowOffsetY);
++			return;
++		}
++	}
++#endif
+--- a/rts/Game/UI/MouseHandler.cpp
++++ b/rts/Game/UI/MouseHandler.cpp
+@@ -249,3 +249,30 @@
+-void CMouseHandler::MouseMove(int x, int y, int dx, int dy)
+-{
+-	RECOIL_DETAILED_TRACY_ZONE;
++#if defined(RECOIL_MACOS_SDL3_EGL)
++// Window-space coordinates include the notch strip; game-space coordinates do not.
++// Keep this at the local presentation/input boundary, outside synced game logic.
++static bool ClampMacPresentationMousePosition(int& x, int& y)
++{
++	if (globalRendering == nullptr || !globalRendering->active ||
++		!globalRendering->fullScreen || globalRendering->dualScreenMode ||
++		globalRendering->viewSizeX <= 0 || globalRendering->viewSizeY <= 0)
++		return false;
++
++	const int minX = globalRendering->viewPosX;
++	const int minY = globalRendering->viewWindowOffsetY;
++	const int maxX = minX + globalRendering->viewSizeX - 1;
++	const int maxY = minY + globalRendering->viewSizeY - 1;
++	const int clampedX = x < minX ? minX : (x > maxX ? maxX : x);
++	const int clampedY = y < minY ? minY : (y > maxY ? maxY : y);
++	const bool constrained = x != clampedX || y != clampedY;
++	x = clampedX;
++	y = clampedY;
++	return constrained;
++}
++#endif
++
++void CMouseHandler::MouseMove(int x, int y, int dx, int dy)
++{
++	RECOIL_DETAILED_TRACY_ZONE;
++#if defined(RECOIL_MACOS_SDL3_EGL)
++	if (!hideCursor && ClampMacPresentationMousePosition(x, y))
++		SDL_WarpMouseInWindow(globalRendering->GetWindow(), x, y);
++#endif
+@@ -335,3 +362,6 @@
+-void CMouseHandler::MousePress(int x, int y, int button)
+-{
+-	RECOIL_DETAILED_TRACY_ZONE;
++void CMouseHandler::MousePress(int x, int y, int button)
++{
++	RECOIL_DETAILED_TRACY_ZONE;
++#if defined(RECOIL_MACOS_SDL3_EGL)
++	ClampMacPresentationMousePosition(x, y);
++#endif
+@@ -525,3 +555,6 @@
+-void CMouseHandler::MouseRelease(int x, int y, int button)
+-{
+-	RECOIL_DETAILED_TRACY_ZONE;
++void CMouseHandler::MouseRelease(int x, int y, int button)
++{
++	RECOIL_DETAILED_TRACY_ZONE;
++#if defined(RECOIL_MACOS_SDL3_EGL)
++	ClampMacPresentationMousePosition(x, y);
++#endif
+@@ -833,1 +866,5 @@
+-	rebindCursorAfterWarp |= mouseInput->SetWarpPos({lastx, lasty});
++#if defined(RECOIL_MACOS_SDL3_EGL)
++	rebindCursorAfterWarp |= mouseInput->SetWarpPos({lastx, lasty + globalRendering->viewWindowOffsetY});
++#else
++	rebindCursorAfterWarp |= mouseInput->SetWarpPos({lastx, lasty});
++#endif
